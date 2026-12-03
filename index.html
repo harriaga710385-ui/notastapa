@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Notas de Compra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#eceff1;
+    --panel:#ffffff;
+    --panel-2:#f6f7f8;
+    --ink:#17202b;
+    --ink-soft:#4c5a68;
+    --ink-faint:#7c8a97;
+    --line:#d9dee3;
+    --line-strong:#b9c3cc;
+    --accent:#0e6b5c;
+    --accent-dark:#0a5246;
+    --accent-soft:#e2f0ec;
+    --danger:#b3261e;
+    --danger-soft:#fbeae8;
+    --gold:#b98a1c;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(23,32,43,.10), 0 2px 6px rgba(23,32,43,.06);
+    --paper:#ffffff;
+    --paper-ink:#1c2530;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12181f;
+      --panel:#1c242e;
+      --panel-2:#232d38;
+      --ink:#eef2f5;
+      --ink-soft:#b7c2cc;
+      --ink-faint:#8b99a6;
+      --line:#33404c;
+      --line-strong:#485866;
+      --accent:#2ea88f;
+      --accent-dark:#2ea88f;
+      --accent-soft:#173a33;
+      --danger:#f0928a;
+      --danger-soft:#3d2220;
+      --shadow:0 10px 30px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+      /* La nota impresa siempre es papel blanco */
+      --paper:#ffffff;
+      --paper-ink:#1c2530;
+    }
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:16px;
+    line-height:1.45;
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){ min-height:2.25rem; }
+  button{ font-family:inherit; cursor:pointer; }
+  input, textarea, select{ font-family:inherit; font-size:1rem; color:var(--ink); }
+
+  .wrap{ max-width:1240px; margin:0 auto; padding:20px 16px 56px; }
+
+  /* ---------- Encabezado ---------- */
+  .topbar{
+    display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+    gap:12px; margin-bottom:18px;
+  }
+  .topbar h1{
+    margin:0; font-size:clamp(1.55rem, 3.4vw, 2.1rem); font-weight:800; letter-spacing:-.02em; line-height:1.1;
+  }
+  .topbar p{ margin:6px 0 0; color:var(--ink-soft); font-size:.95rem; max-width:52ch; }
+  .top-actions{ display:flex; flex-wrap:wrap; gap:8px; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:44px; padding:10px 16px; border-radius:10px;
+    border:1px solid var(--line-strong); background:var(--panel); color:var(--ink);
+    font-weight:700; font-size:.92rem; text-decoration:none;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .btn:hover{ background:var(--panel-2); }
+  .btn:active{ transform:scale(.98); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary:hover{ background:var(--accent-dark); border-color:var(--accent-dark); }
+  .btn svg{ width:18px; height:18px; flex:none; }
+
+  /* ---------- Layout ---------- */
+  .layout{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:20px; align-items:start; }
+  @media (max-width:920px){ .layout{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; margin-bottom:16px;
+  }
+  .card h2{
+    margin:0 0 4px; font-size:1.02rem; font-weight:800; letter-spacing:-.01em;
+    display:flex; align-items:center; gap:9px;
+  }
+  .card h2 .step{
+    width:26px; height:26px; flex:none; border-radius:50%;
+    background:var(--accent-soft); color:var(--accent);
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:.82rem; font-weight:800;
+  }
+  .card .hint{ margin:0 0 14px; color:var(--ink-faint); font-size:.86rem; }
+  @media (prefers-color-scheme: dark){ .card h2 .step{ color:#7fd6c2; } }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:520px){ .grid2{ grid-template-columns:1fr; } }
+  .field{ display:block; }
+  .field span{ display:block; font-size:.8rem; font-weight:700; color:var(--ink-soft); margin-bottom:5px; }
+  .field input, .field textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--line-strong); border-radius:9px;
+    background:var(--panel); min-height:44px;
+  }
+  .field textarea{ min-height:44px; resize:vertical; }
+  .field input:focus, .field textarea:focus, .item-row input:focus{
+    outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);
+  }
+  .field + .field, .grid2 + .field, .field + .grid2{ margin-top:12px; }
+
+  /* ---------- Productos ---------- */
+  .items-head{
+    display:grid; grid-template-columns:64px 1fr 108px 30px; gap:8px;
+    font-size:.74rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--ink-faint); padding:0 2px 6px;
+  }
+  .item-row{
+    display:grid; grid-template-columns:64px 1fr 108px 30px; gap:8px; align-items:center;
+    padding:7px 0; border-top:1px dashed var(--line);
+  }
+  .item-row input{
+    width:100%; padding:9px 10px; border:1px solid var(--line-strong); border-radius:9px;
+    background:var(--panel); min-height:44px;
+  }
+  .item-row input[type="number"]{ font-family:"IBM Plex Mono", monospace; }
+  .icon-btn{
+    width:36px; height:36px; min-height:36px; border-radius:9px; border:1px solid transparent;
+    background:transparent; color:var(--ink-faint); display:inline-flex; align-items:center; justify-content:center;
+    padding:0;
+  }
+  .icon-btn:hover{ background:var(--danger-soft); color:var(--danger); }
+  .icon-btn svg{ width:17px; height:17px; }
+  .add-row{ margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .btn.small{ min-height:40px; padding:8px 13px; font-size:.88rem; }
+  .totals-mini{
+    margin-top:14px; border-top:1px solid var(--line); padding-top:12px;
+    display:flex; flex-direction:column; gap:5px; font-size:.93rem;
+  }
+  .totals-mini .row{ display:flex; justify-content:space-between; color:var(--ink-soft); }
+  .totals-mini .row b{ font-family:"IBM Plex Mono", monospace; font-weight:600; color:var(--ink); }
+  .totals-mini .row.grand{ font-size:1.12rem; font-weight:800; color:var(--ink); padding-top:6px; }
+  .totals-mini .row.grand b{ color:var(--accent); font-size:1.2rem; }
+  .discount-wrap{ display:flex; align-items:center; gap:8px; }
+  .discount-wrap input{
+    width:110px; padding:7px 10px; border:1px solid var(--line-strong); border-radius:8px;
+    font-family:"IBM Plex Mono", monospace; min-height:38px; background:var(--panel);
+  }
+
+  .emit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:4px; }
+  @media (max-width:520px){ .emit-actions{ grid-template-columns:1fr; } }
+  .note-small{ font-size:.82rem; color:var(--ink-faint); margin:12px 0 0; }
+
+  /* ---------- Vista previa: la nota ---------- */
+  .preview-col{ position:sticky; top:16px; }
+  @media (max-width:920px){ .preview-col{ position:static; } }
+  .preview-label{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 2px 10px;
+    color:var(--ink-soft); font-size:.85rem; font-weight:700;
+  }
+  .preview-label .folio-live{ font-family:"IBM Plex Mono", monospace; color:var(--accent); font-weight:600; }
+
+  .nota{
+    background:var(--paper); color:var(--paper-ink);
+    border-radius:6px; box-shadow:var(--shadow);
+    padding:34px 36px 30px;
+    font-size:14.5px;
+  }
+  .nota-head{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
+    border-bottom:3px solid #0e6b5c; padding-bottom:16px;
+  }
+  .nota-biz{ min-width:0; }
+  .nota-biz .biz-name{
+    font-size:24px; font-weight:800; letter-spacing:-.02em; line-height:1.15; color:#14202b;
+    overflow-wrap:anywhere;
+  }
+  .nota-biz .biz-sub{ color:#5a6a77; font-size:12.5px; margin-top:5px; line-height:1.5; overflow-wrap:anywhere; }
+  .nota-tag{ text-align:right; flex:none; }
+  .nota-tag .tag-title{
+    font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#0e6b5c;
+  }
+  .nota-tag .tag-folio{
+    font-family:"IBM Plex Mono", monospace; font-size:22px; font-weight:600; color:#14202b; margin-top:2px;
+  }
+  .nota-tag .tag-date{ color:#5a6a77; font-size:12.5px; margin-top:2px; }
+  .nota-meta{
+    display:flex; flex-wrap:wrap; gap:8px 28px; margin:16px 0 4px; font-size:13.5px;
+  }
+  .nota-meta div b{ color:#5a6a77; font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; display:block; }
+  .nota-meta div span{ font-weight:600; }
+  table.nota-table{ width:100%; border-collapse:collapse; margin-top:12px; }
+  table.nota-table th{
+    text-align:left; font-size:11.5px; letter-spacing:.07em; text-transform:uppercase; color:#5a6a77;
+    border-bottom:2px solid #14202b; padding:8px 8px 8px 0;
+  }
+  table.nota-table th.num, table.nota-table td.num{ text-align:right; padding-right:0; }
+  table.nota-table th.cant, table.nota-table td.cant{ text-align:center; width:58px; }
+  table.nota-table td{
+    padding:9px 8px 9px 0; border-bottom:1px solid #e3e8ec; vertical-align:top;
+  }
+  table.nota-table td.num{ font-family:"IBM Plex Mono", monospace; font-size:13.5px; white-space:nowrap; }
+  table.nota-table td.desc{ overflow-wrap:anywhere; }
+  .nota-empty{ padding:18px 0; color:#8b99a6; text-align:center; font-size:13.5px; }
+  .nota-totals{ margin-left:auto; width:min(300px,100%); margin-top:14px; font-size:14px; }
+  .nota-totals .row{ display:flex; justify-content:space-between; padding:4px 0; color:#41505e; }
+  .nota-totals .row span:last-child{ font-family:"IBM Plex Mono", monospace; }
+  .nota-totals .row.grand{
+    border-top:2px solid #14202b; margin-top:6px; padding-top:10px;
+    font-size:18px; font-weight:800; color:#14202b;
+  }
+  .nota-totals .row.grand span:last-child{ color:#0e6b5c; }
+  .nota-total-words{ font-size:12.5px; color:#5a6a77; font-style:italic; margin-top:8px; text-align:right; }
+  .nota-obs{
+    margin-top:20px; background:#f4f7f6; border:1px solid #dde6e3; border-radius:8px; padding:12px 14px;
+    font-size:13px; color:#33424f; white-space:pre-wrap; overflow-wrap:anywhere;
+  }
+  .nota-obs b{ display:block; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:#0e6b5c; margin-bottom:4px; }
+  .nota-foot{
+    margin-top:26px; border-top:1px solid #e3e8ec; padding-top:14px;
+    display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
+  }
+  .nota-foot .thanks{ font-weight:700; color:#14202b; font-size:14px; }
+  .nota-foot .thanks small{ display:block; font-weight:500; color:#5a6a77; margin-top:2px; }
+  .firma{ text-align:center; min-width:170px; }
+  .firma .linea{ border-bottom:1.5px solid #14202b; height:44px; }
+  .firma small{ color:#5a6a77; font-size:11.5px; display:block; margin-top:5px; letter-spacing:.05em; text-transform:uppercase; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 16px);
+    background:#14202b; color:#fff; padding:12px 18px; border-radius:10px;
+    font-size:.92rem; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,.3);
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+    max-width:min(92vw, 480px); text-align:center; z-index:50;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ---------- Impresión: tamaño carta ---------- */
+  @page{ size: letter; margin: 14mm 12mm; }
+  @media print{
+    body{ background:#fff !important; }
+    .no-print{ display:none !important; }
+    .wrap{ max-width:none; padding:0; }
+    .layout{ display:block; }
+    .preview-col{ position:static; }
+    .nota{ box-shadow:none; border-radius:0; padding:6mm 4mm; font-size:13.5px; }
+    .nota-obs{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .nota-head{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar no-print">
+    <div>
+      <h1>Notas de compra</h1>
+      <p>Llena los datos, revisa la vista previa y emite tu nota: imprímela en tamaño carta, cópiala o mándala por WhatsApp.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnDescargar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Descargar esta página (.html)
+      </button>
+      <button class="btn" id="btnNuevaTop" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        Nueva nota
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ============ EDITOR ============ -->
+    <div class="no-print">
+
+      <section class="card" aria-labelledby="h-negocio">
+        <h2 id="h-negocio"><span class="step">1</span> Tu negocio</h2>
+        <p class="hint">Pon el nombre de tu negocio: es el que sale impreso en todas tus notas.</p>
+        <label class="field">
+          <span>Nombre del negocio</span>
+          <input id="bizName" type="text" placeholder="Ej. Papelería La Esquina" autocomplete="organization" />
+        </label>
+        <div class="grid2">
+          <label class="field">
+            <span>Teléfono / WhatsApp (opcional)</span>
+            <input id="bizPhone" type="tel" placeholder="Ej. 962 000 0000" autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span>Dirección (opcional)</span>
+            <input id="bizAddress" type="text" placeholder="Ej. Calle Central 12, Tapachula" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Mensaje al pie de la nota (opcional)</span>
+          <input id="bizFooter" type="text" placeholder="Ej. ¡Gracias por su compra!" />
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="h-nota">
+        <h2 id="h-nota"><span class="step">2</span> Datos de la nota</h2>
+        <p class="hint">El folio sube solo con cada nota nueva mientras la página esté abierta.</p>
+        <div class="grid2">
+          <label class="field">
+            <span>Folio</span>
+            <input id="folio" type="text" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Fecha</span>
+            <input id="fecha" type="date" />
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="field">
+            <span>Cliente</span>
+            <input id="cliente" type="text" placeholder="Nombre del cliente" />
+          </label>
+          <label class="field">
+            <span>Atendió (opcional)</span>
+            <input id="vendedor" type="text" placeholder="Quién hizo la venta" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-productos">
+        <h2 id="h-productos"><span class="step">3</span> Productos</h2>
+        <p class="hint">Cantidad y precio por producto; el importe y el total se calculan solos.</p>
+        <div class="items-head" aria-hidden="true">
+          <span>Cant.</span><span>Descripción</span><span style="text-align:right">Precio</span><span></span>
+        </div>
+        <div id="items"></div>
+        <div class="add-row">
+          <button class="btn small" id="btnAddItem" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Agregar producto
+          </button>
+        </div>
+        <div class="totals-mini">
+          <div class="row"><span>Subtotal</span><b id="miniSubtotal">$0.00</b></div>
+          <div class="row">
+            <span class="discount-wrap">Descuento $
+              <input id="descuento" type="number" min="0" step="0.01" placeholder="0.00" aria-label="Descuento en pesos" />
+            </span>
+            <b id="miniDescuento">−$0.00</b>
+          </div>
+          <div class="row grand"><span>Total</span><b id="miniTotal">$0.00</b></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-cierre">
+        <h2 id="h-cierre"><span class="step">4</span> Cierre y envío</h2>
+        <label class="field">
+          <span>Observaciones (opcional)</span>
+          <textarea id="observaciones" rows="2" placeholder="Ej. Pagado en efectivo. Entrega a domicilio."></textarea>
+        </label>
+        <div class="emit-actions" style="margin-top:14px">
+          <button class="btn primary" id="btnImprimir" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir (carta)
+          </button>
+          <button class="btn" id="btnWhats" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.48 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.25-1.42.5-.7.5-1.3.35-1.42-.15-.12-.27-.2-.57-.35zM12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87zm8.42-18.3A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41z"/></svg>
+            Enviar por WhatsApp
+          </button>
+          <button class="btn" id="btnCopiar" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar texto de la nota
+          </button>
+          <button class="btn" id="btnNueva" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            Nueva nota
+          </button>
+        </div>
+        <p class="note-small">Para guardar en PDF: en la ventana de impresión elige “Guardar como PDF”. El tamaño ya viene en carta.</p>
+      </section>
+
+    </div>
+
+    <!-- ============ VISTA PREVIA ============ -->
+    <div class="preview-col">
+      <div class="preview-label no-print">
+        <span>Vista previa de la nota</span>
+        <span class="folio-live" id="folioLive"></span>
+      </div>
+
+      <article class="nota" id="nota" aria-label="Nota de compra">
+        <div class="nota-head">
+          <div class="nota-biz">
+            <div class="biz-name" id="pBizName">Tu negocio</div>
+            <div class="biz-sub" id="pBizSub"></div>
+          </div>
+          <div class="nota-tag">
+            <div class="tag-title">Nota de compra</div>
+            <div class="tag-folio" id="pFolio">No. 001</div>
+            <div class="tag-date" id="pFecha"></div>
+          </div>
+        </div>
+
+        <div class="nota-meta">
+          <div><b>Cliente</b><span id="pCliente">—</span></div>
+          <div id="pVendedorWrap" hidden><b>Atendió</b><span id="pVendedor"></span></div>
+        </div>
+
+        <table class="nota-table">
+          <thead>
+            <tr>
+              <th class="cant">Cant.</th>
+              <th>Descripción</th>
+              <th class="num">Precio</th>
+              <th class="num">Importe</th>
+            </tr>
+          </thead>
+          <tbody id="pItems"></tbody>
+        </table>
+        <div class="nota-empty" id="pEmpty">Agrega productos en el paso 3 y aquí se arma tu nota.</div>
+
+        <div class="nota-totals">
+          <div class="row"><span>Subtotal</span><span id="pSubtotal">$0.00</span></div>
+          <div class="row" id="pDescRow" hidden><span>Descuento</span><span id="pDescuento">−$0.00</span></div>
+          <div class="row grand"><span>TOTAL</span><span id="pTotal">$0.00</span></div>
+          <div class="nota-total-words" id="pTotalWords"></div>
+        </div>
+
+        <div class="nota-obs" id="pObsWrap" hidden><b>Observaciones</b><span id="pObs"></span></div>
+
+        <div class="nota-foot">
+          <div class="thanks">
+            <span id="pThanks">¡Gracias por su compra!</span>
+            <small id="pThanksSub"></small>
+          </div>
+          <div class="firma">
+            <div class="linea"></div>
+            <small>Firma de recibido</small>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  var state = { folioNum: 1 };
+
+  var els = {
+    bizName: $("bizName"), bizPhone: $("bizPhone"), bizAddress: $("bizAddress"), bizFooter: $("bizFooter"),
+    folio: $("folio"), fecha: $("fecha"), cliente: $("cliente"), vendedor: $("vendedor"),
+    items: $("items"), descuento: $("descuento"), observaciones: $("observaciones"),
+    miniSubtotal: $("miniSubtotal"), miniDescuento: $("miniDescuento"), miniTotal: $("miniTotal"),
+    pBizName: $("pBizName"), pBizSub: $("pBizSub"), pFolio: $("pFolio"), pFecha: $("pFecha"),
+    pCliente: $("pCliente"), pVendedorWrap: $("pVendedorWrap"), pVendedor: $("pVendedor"),
+    pItems: $("pItems"), pEmpty: $("pEmpty"),
+    pSubtotal: $("pSubtotal"), pDescRow: $("pDescRow"), pDescuento: $("pDescuento"),
+    pTotal: $("pTotal"), pTotalWords: $("pTotalWords"),
+    pObsWrap: $("pObsWrap"), pObs: $("pObs"),
+    pThanks: $("pThanks"), pThanksSub: $("pThanksSub"),
+    folioLive: $("folioLive"), toast: $("toast")
+  };
+
+  function money(n){
+    return "$" + (isFinite(n) ? n : 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function padFolio(){
+    var v = String(els.folio.value || "").trim();
+    if (!v) return "001";
+    var num = parseInt(v.replace(/\D/g, ""), 10);
+    if (isNaN(num)) return v;
+    return String(num).padStart(3, "0");
+  }
+  function todayISO(){
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function fechaLinda(iso){
+    if (!iso) return "";
+    var parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var s = d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  /* Total en letra (español, pesos mexicanos) */
+  var UNIDADES = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+  var DECENAS = ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+  var CENTENAS = ["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+  function menorQueMil(n){
+    if (n === 100) return "cien";
+    var s = "";
+    var c = Math.floor(n / 100), r = n % 100;
+    if (c) s = CENTENAS[c];
+    if (r){
+      if (s) s += " ";
+      if (r < 30) s += UNIDADES[r];
+      else {
+        var d = Math.floor(r / 10), u = r % 10;
+        s += DECENAS[d] + (u ? " y " + UNIDADES[u] : "");
+      }
+    }
+    return s || "cero";
+  }
+  function numeroALetras(n){
+    n = Math.floor(Math.abs(n));
+    if (n === 0) return "cero";
+    if (n >= 1000000){
+      var millones = Math.floor(n / 1000000);
+      var restoM = n % 1000000;
+      var sM = (millones === 1 ? "un millón" : numeroALetras(millones) + " millones");
+      return restoM ? sM + " " + numeroALetras(restoM) : sM;
+    }
+    if (n >= 1000){
+      var miles = Math.floor(n / 1000), resto = n % 1000;
+      var s = (miles === 1 ? "mil" : menorQueMil(miles) + " mil");
+      if (resto) s += " " + menorQueMil(resto);
+      return s;
+    }
+    return menorQueMil(n);
+  }
+  function totalEnLetra(total){
+    var entero = Math.floor(total);
+    var centavos = Math.round((total - entero) * 100);
+    var letras = numeroALetras(entero);
+    letras = letras.charAt(0).toUpperCase() + letras.slice(1);
+    return letras + " pesos " + String(centavos).padStart(2, "0") + "/100 M.N.";
+  }
+
+  /* ---------- Productos ---------- */
+  function trashSVG(){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+  }
+  function addItem(cant, desc, precio){
+    var row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML =
+      '<input type="number" class="it-cant" min="0" step="any" inputmode="decimal" aria-label="Cantidad" />' +
+      '<input type="text" class="it-desc" aria-label="Descripción del producto" placeholder="Descripción del producto" />' +
+      '<input type="number" class="it-precio" min="0" step="0.01" inputmode="decimal" aria-label="Precio unitario" placeholder="0.00" />' +
+      '<button type="button" class="icon-btn it-del" aria-label="Quitar producto">' + trashSVG() + '</button>';
+    row.querySelector(".it-cant").value = (cant == null ? 1 : cant);
+    row.querySelector(".it-desc").value = desc || "";
+    row.querySelector(".it-precio").value = (precio == null ? "" : precio);
+    row.querySelector(".it-del").addEventListener("click", function(){
+      row.remove();
+      if (!els.items.children.length) addItem();
+      render();
+    });
+    row.addEventListener("input", render);
+    els.items.appendChild(row);
+    return row;
+  }
+  function readItems(){
+    var out = [];
+    var rows = els.items.querySelectorAll(".item-row");
+    for (var i = 0; i < rows.length; i++){
+      var cant = parseFloat(rows[i].querySelector(".it-cant").value) || 0;
+      var desc = rows[i].querySelector(".it-desc").value.trim();
+      var precio = parseFloat(rows[i].querySelector(".it-precio").value) || 0;
+      if (desc || precio) out.push({ cant: cant, desc: desc, precio: precio, importe: cant * precio });
+    }
+    return out;
+  }
+
+  /* ---------- Render ---------- */
+  function render(){
+    var biz = els.bizName.value.trim();
+    els.pBizName.textContent = biz || "Tu negocio";
+    var sub = [];
+    if (els.bizPhone.value.trim()) sub.push("Tel. " + els.bizPhone.value.trim());
+    if (els.bizAddress.value.trim()) sub.push(els.bizAddress.value.trim());
+    els.pBizSub.textContent = sub.join(" · ");
+
+    var f = padFolio();
+    els.pFolio.textContent = "No. " + f;
+    els.folioLive.textContent = "Folio " + f;
+    els.pFecha.textContent = fechaLinda(els.fecha.value);
+
+    els.pCliente.textContent = els.cliente.value.trim() || "—";
+    var vend = els.vendedor.value.trim();
+    els.pVendedorWrap.hidden = !vend;
+    els.pVendedor.textContent = vend;
+
+    var items = readItems();
+    els.pItems.innerHTML = "";
+    items.forEach(function(it){
+      var tr = document.createElement("tr");
+      var tdC = document.createElement("td"); tdC.className = "cant"; tdC.textContent = it.cant;
+      var tdD = document.createElement("td"); tdD.className = "desc"; tdD.textContent = it.desc || "—";
+      var tdP = document.createElement("td"); tdP.className = "num"; tdP.textContent = money(it.precio);
+      var tdI = document.createElement("td"); tdI.className = "num"; tdI.textContent = money(it.importe);
+      tr.appendChild(tdC); tr.appendChild(tdD); tr.appendChild(tdP); tr.appendChild(tdI);
+      els.pItems.appendChild(tr);
+    });
+    els.pEmpty.style.display = items.length ? "none" : "block";
+
+    var subtotal = items.reduce(function(a, it){ return a + it.importe; }, 0);
+    var desc2 = Math.max(0, parseFloat(els.descuento.value) || 0);
+    var total = Math.max(0, subtotal - desc2);
+
+    els.miniSubtotal.textContent = money(subtotal);
+    els.miniDescuento.textContent = "−" + money(desc2);
+    els.miniTotal.textContent = money(total);
+    els.pSubtotal.textContent = money(subtotal);
+    els.pDescRow.hidden = desc2 <= 0;
+    els.pDescuento.textContent = "−" + money(desc2);
+    els.pTotal.textContent = money(total);
+    els.pTotalWords.textContent = total > 0 ? "(" + totalEnLetra(total) + ")" : "";
+
+    var obs = els.observaciones.value.trim();
+    els.pObsWrap.hidden = !obs;
+    els.pObs.textContent = obs;
+
+    var footer = els.bizFooter.value.trim();
+    els.pThanks.textContent = footer || "¡Gracias por su compra!";
+    els.pThanksSub.textContent = biz ? biz : "";
+    return { items: items, subtotal: subtotal, descuento: desc2, total: total };
+  }
+
+  function notaTexto(){
+    var d = render();
+    var biz = els.bizName.value.trim() || "Tu negocio";
+    var lines = [];
+    lines.push("*" + biz + "*");
+    lines.push("Nota de compra No. " + padFolio());
+    lines.push(fechaLinda(els.fecha.value));
+    lines.push("Cliente: " + (els.cliente.value.trim() || "—"));
+    lines.push("--------------------------------");
+    d.items.forEach(function(it){
+      lines.push(it.cant + " x " + (it.desc || "—") + " — " + money(it.importe));
+    });
+    lines.push("--------------------------------");
+    lines.push("Subtotal: " + money(d.subtotal));
+    if (d.descuento > 0) lines.push("Descuento: −" + money(d.descuento));
+    lines.push("*TOTAL: " + money(d.total) + "*");
+    var obs = els.observaciones.value.trim();
+    if (obs) lines.push("Obs.: " + obs);
+    var footer = els.bizFooter.value.trim();
+    lines.push(footer || "¡Gracias por su compra!");
+    return lines.join("\n");
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- Acciones ---------- */
+  function nuevaNota(){
+    state.folioNum += 1;
+    els.folio.value = state.folioNum;
+    els.cliente.value = "";
+    els.vendedor.value = "";
+    els.descuento.value = "";
+    els.observaciones.value = "";
+    els.items.innerHTML = "";
+    addItem();
+    els.fecha.value = todayISO();
+    render();
+    toast("Nota nueva lista. Folio " + padFolio() + ".");
+    els.cliente.focus();
+  }
+
+  $("btnAddItem").addEventListener("click", function(){
+    var row = addItem();
+    row.querySelector(".it-desc").focus();
+    render();
+  });
+  $("btnImprimir").addEventListener("click", function(){
+    render();
+    try { window.print(); }
+    catch(e){ toast("Usa el menú de tu navegador para imprimir en tamaño carta."); }
+  });
+  $("btnWhats").addEventListener("click", function(){
+    var url = "https://wa.me/?text=" + encodeURIComponent(notaTexto());
+    window.open(url, "_blank");
+  });
+  $("btnCopiar").addEventListener("click", function(){
+    var texto = notaTexto();
+    function ok(){ toast("Texto de la nota copiado. Pégalo donde quieras."); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(ok, function(){ copiarFallback(texto); ok(); });
+    } else { copiarFallback(texto); ok(); }
+  });
+  function copiarFallback(texto){
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  $("btnNueva").addEventListener("click", nuevaNota);
+  $("btnNuevaTop").addEventListener("click", nuevaNota);
+
+  $("btnDescargar").addEventListener("click", function(){
+    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "notas-de-compra.html";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    toast("Archivo descargado: ábrelo en cualquier navegador e imprime en carta.");
+  });
+
+  /* Folio manual: si el usuario lo cambia, el contador lo sigue */
+  els.folio.addEventListener("input", function(){
+    var n = parseInt((els.folio.value || "").replace(/\D/g, ""), 10);
+    if (!isNaN(n) && n > 0) state.folioNum = n;
+    render();
+  });
+
+  ["bizName","bizPhone","bizAddress","bizFooter","fecha","cliente","vendedor","descuento","observaciones"].forEach(function(id){
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+
+  /* ---------- Inicio ---------- */
+  els.folio.value = state.folioNum;
+  els.fecha.value = todayISO();
+  addItem();
+  addItem();
+  render();
+})();
+</script>
+</body>
+</html>
